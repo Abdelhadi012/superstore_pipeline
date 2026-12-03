@@ -3,6 +3,9 @@ import pandas as pd
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, URL, text
 from sqlalchemy.exc import SQLAlchemyError
+import logging
+
+logger = logging.getLogger(__name__)
 
 def engine_create():
     load_dotenv()
@@ -19,7 +22,6 @@ def engine_create():
         db_url,
         echo=False
     )
-    # engine = create_engine("sqlite:///mydatabse.db", echo=True)
     return engine
 
 def test_connection(engine):
@@ -30,25 +32,26 @@ def test_connection(engine):
 # engine = engine()
 # test_connection(engine)
 
-def load_db(df, engine):
+def load_db(df):
     if df.empty:
         print("No data to load")
         return 0
     try:
+        engine = engine_create()
         with engine.begin() as conn:
             df.to_sql(
-                name="superstore",
+                name="superstore_test",
                 con=conn,
                 schema="public",
-                if_exists="append",
+                if_exists="replace",
                 index=False,
                 method="multi",
                 chunksize=1000
             )
-
+        
         print(f"Loaded {len(df)} successfully.")
         return len(df)
     except SQLAlchemyError:
-        print("Loading failed.")
-
+        logger.exception("Loading failed.")
+        return 0
     

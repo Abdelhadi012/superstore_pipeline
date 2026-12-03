@@ -1,24 +1,24 @@
-import logging
+import os
 from pathlib import Path
 import pandas as pd
+import logging
 
 logger = logging.getLogger(__name__)
 
-def extract_csv(file_path: str | Path) -> pd.DataFrame:
-    file_path = Path(file_path)
-    logger.info(f"Starting CSV extraction: {file_path}")
+def ectract_layer(file_path: str | Path) -> pd.dataframe:
+    logger.info("Start Extract layer on (%s)", file_path)
 
     if not file_path.exists():
-        raise FileNotFoundError(f"CSV file not exist: {file_path}")
-    
+        logger.info("Path:(%s) is not exists. ", file_path)
+        raise FileNotFoundError()
     if not file_path.is_file():
-        raise IsADirectoryError(f"NOT a CSV file: {file_path}")
-    
+        print(f"File in:({file_path}), not not exist.")
+        raise IsADirectoryError()
     if file_path.stat().st_size == 0:
-        raise ValueError(f"CSV file is empty: {file_path}")
-
+        print(f"File:({file_path}), is empty")
+        raise ValueError()
     df = pd.read_csv(file_path)
-
-    logger.info(f"CSV extracion completed: rows = {len(df)}, columns= {len(df.columns)}")
+    logger.info("Finshed extract layer, read (%d) rows from (%s)", len(df), file_path)
 
     return df
+
